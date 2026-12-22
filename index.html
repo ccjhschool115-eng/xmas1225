@@ -401,6 +401,7 @@
       <div style="font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:6px;" id="celebrationSubText">聖誕老人成功獲救！</div>
       <div class="pixel-font" style="font-size:1.3rem;color:#86efac;margin:10px 0 18px;" id="celebrationTimeText">00:00:00</div>
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+        <button class="pixel-btn btn-green" id="celebrationArBtn" type="button">AR 聖誕教室拍照</button>
         <button class="pixel-btn btn-gold" id="celebrationLbBtn" type="button">查看排行榜</button>
         <button class="pixel-btn btn-slate" id="celebrationCloseBtn" type="button">返回遊戲畫面</button>
       </div>
@@ -637,32 +638,55 @@
         <div id="m4Feedback"></div>
       </section>
 
-      <!-- MISSION 5: THE HIDDEN KEY MYSTERY -->
+      <!-- MISSION 5: THE HIDDEN KEY MYSTERY (AR PRIMARY + 2D FALLBACK) -->
       <section id="tab-mission5" class="hidden pixel-box" style="padding:18px;">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
           <div>
-            <span class="mission-tag">MISSION 5 · 5 PTS</span>
-            <h2 style="margin:6px 0 2px;">The Hidden Key Mystery</h2>
-            <p style="margin:0;font-size:0.88rem;color:#cbd5e1;">閱讀每一句英文線索，在 Pixel Art 聖誕客廳中找出正確物品。</p>
+            <span class="mission-tag">MISSION 5 · 5 PTS · AR MODE</span>
+            <h2 style="margin:6px 0 2px;">The Hidden Key Mystery (AR 聖誕教室)</h2>
+            <p style="margin:0;font-size:0.88rem;color:#cbd5e1;">開啟 AR 擴充實境，在真實教室裡依 6 句英文線索找出聖誕樹、禮物、壁爐、木桌與鑰匙！</p>
           </div>
           <div style="display:flex;gap:8px;">
-            <button class="pixel-btn btn-sm btn-blue" data-hint="5" type="button">💡 提示</button>
+            <button class="pixel-btn btn-sm btn-blue" data-hint="5" type="button">提示</button>
             <button class="pixel-btn btn-sm btn-slate" data-back-hub type="button">← 返回大廳</button>
           </div>
         </div>
-        <div class="step-banner" style="margin-top:12px;">
-          <div>
-            <div style="font-size:0.75rem;color:#93c5fd;font-weight:700;" id="m5StepTitle">Step 1 of 5</div>
-            <div class="step-sentence" id="m5PromptSentence">There is a green tree.</div>
+
+        <!-- Featured AR Launch Panel -->
+        <div class="pixel-box" style="margin-top:14px;padding:18px;border-color:#f59e0b;background:linear-gradient(145deg,#172554,#14332a);text-align:center;">
+          <div style="font-size:0.78rem;font-weight:800;color:#fde68a;letter-spacing:0.04em;">WEB AR CLASSROOM EXPERIENCE</div>
+          <h3 style="margin:6px 0 8px;font-size:1.2rem;color:#fff;" id="m5ArStatusTitle">準備進入 AR 聖誕教室！</h3>
+          <p style="margin:0 auto 14px;max-width:540px;font-size:0.88rem;color:#cbd5e1;line-height:1.6;" id="m5ArStatusDesc">
+            點擊下方按鈕開啟相機，把教室變成下雪的聖誕客廳。完成全部 6 個線索並找到金色鑰匙後，還可以拍下 AR 聖誕紀念照並自動回到遊戲領取 +5 積分！
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+            <button class="pixel-btn btn-red" id="launchArMission5Btn" type="button" style="font-size:1rem;padding:12px 20px;">
+              開啟 AR 聖誕教室挑戰 Mission 5 →
+            </button>
+            <button class="pixel-btn btn-slate btn-sm" id="toggleM5FallbackBtn" type="button">
+              無法開相機？切換平面備用模式
+            </button>
           </div>
-          <div class="step-dots" id="m5StepDots"></div>
         </div>
-        <div id="m5Feedback" style="max-width:780px;margin:0 auto 8px;"></div>
-        <div class="scene-frame" id="m5SceneContainer"></div>
-        <div id="m5ClueBanner" class="pixel-card hidden" style="max-width:780px;margin:12px auto;padding:16px;text-align:center;">
+
+        <!-- Clue Card 5 Banner (visible once key is found via AR or 2D) -->
+        <div id="m5ClueBanner" class="pixel-card hidden" style="max-width:780px;margin:14px auto;padding:16px;text-align:center;">
           <div style="font-size:0.8rem;font-weight:900;color:#991b1b;">CLUE CARD 5 UNLOCKED</div>
           <div style="font-size:1.3rem;font-weight:900;margin-top:4px;">You found the key!</div>
           <div style="font-size:1rem;font-weight:700;color:#475569;margin-top:4px;">The key is under the table.</div>
+        </div>
+
+        <!-- Optional 2D Pixel Art Fallback (hidden by default so AR is primary) -->
+        <div id="m5FallbackWrap" class="hidden" style="margin-top:14px;">
+          <div class="step-banner">
+            <div>
+              <div style="font-size:0.75rem;color:#93c5fd;font-weight:700;" id="m5StepTitle">Step 1 of 5</div>
+              <div class="step-sentence" id="m5PromptSentence">There is a green tree.</div>
+            </div>
+            <div class="step-dots" id="m5StepDots"></div>
+          </div>
+          <div id="m5Feedback" style="max-width:780px;margin:0 auto 8px;"></div>
+          <div class="scene-frame" id="m5SceneContainer"></div>
         </div>
       </section>
 
@@ -710,6 +734,7 @@
           <p style="margin:4px 0;">You saved Santa! 正式完賽時間已記錄。</p>
           <div class="pixel-font" style="font-size:1.3rem;color:#fff;margin:8px 0;" id="victoryTimeText">00:00:00</div>
           <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button class="pixel-btn btn-green" id="victoryArBtn" type="button">AR 聖誕教室拍照</button>
             <button class="pixel-btn btn-gold" id="replayCelebrationBtn" type="button">重播慶祝動畫</button>
             <button class="pixel-btn btn-blue" id="goLeaderboardAfterWinBtn" type="button">查看即時排行榜</button>
           </div>
@@ -887,7 +912,7 @@
       2: "仔細比較左邊原始圖與右邊圖片，把少了東西的地方直接在右圖點出來，共要找出 5 個不同處！",
       3: "閱讀畫面上方的英文形狀描述，從右側加入形狀並拖曳到畫布中拼出來。最後拖曳的圖形會顯示在最上層！",
       4: "共有 5 題英文句子重組，每題都要看上方的中文句意提示！記得開頭第一個字母大寫，句尾單字有句點（.）。點選上方已放上的單字卡可以退回重排。",
-      5: "仔細閱讀畫面中的英文線索句，找出關鍵字（顏色、數量或位置介系詞），再點擊客廳中符合描述的物件。"
+      5: "點擊「開啟 AR 聖誕教室」並允許相機後，轉動手機或滑動畫面找出聖誕樹、禮物盒、壁爐與木桌，依英文線索依序點擊對應的 3D 物件（可按右上角 Read Aloud 聽發音）。"
     };
 
     const REQUIRED_ACCESSORIES = ["christmas_tree", "snowman", "gift_box"];
@@ -1438,7 +1463,7 @@
         { id: 2, title: "Mission 2 · The Invitation", desc: "找出黑白線稿卡通聖誕圖上的 5 個不同處！" },
         { id: 3, title: "Mission 3 · Shape Puzzle", desc: "拖曳形狀元件，拼出聖誕樹、雪人與禮物盒。" },
         { id: 4, title: "Mission 4 · Sentence Builder", desc: "一題一答，完成 5 題英文線索句子重組！" },
-        { id: 5, title: "Mission 5 · The Hidden Key Mystery", desc: "依 5 句英文線索探索聖誕客廳並找到鑰匙。" }
+        { id: 5, title: "Mission 5 · The Hidden Key Mystery (AR)", desc: "開啟 AR 聖誕教室，在真實空間依英文線索尋寶並拍照紀念！" }
       ];
       const grid = document.getElementById("missionCardsGrid");
       grid.innerHTML = missions.map(m => {
@@ -1911,8 +1936,33 @@
       </svg>`;
     }
 
+    function launchArClassroom() {
+      if (state) {
+        if (!state.missionStartTimes[5]) state.missionStartTimes[5] = Date.now();
+        saveLocalState();
+      }
+      const selfFile = window.location.pathname.split("/").pop() || "index.html";
+      window.location.href = `ar.html?return=${encodeURIComponent(selfFile)}`;
+    }
+
     function renderMission5() {
       const m5 = state.m5;
+      const arTitle = document.getElementById("m5ArStatusTitle");
+      const arDesc = document.getElementById("m5ArStatusDesc");
+      const arBtn = document.getElementById("launchArMission5Btn");
+      if (arTitle && arDesc && arBtn) {
+        if (m5.keyFound) {
+          arTitle.textContent = "已完成 AR 聖誕教室尋寶！";
+          arDesc.textContent = "你已經成功在 AR 教室找到木桌下的金色鑰匙！隨時可以再次進入 AR 聖誕教室與同學拍照留念。";
+          arBtn.textContent = "再次開啟 AR 聖誕教室（拍照留念） →";
+          arBtn.className = "pixel-btn btn-green";
+        } else {
+          arTitle.textContent = `準備進入 AR 聖誕教室！（目前進度：Step ${Math.min(6, Math.max(1, m5.currentStep || 1))} / 6）`;
+          arDesc.textContent = "點擊下方按鈕開啟相機，把教室變成下雪的聖誕客廳。完成全部 6 個線索並找到金色鑰匙後，即可拍照並自動返回領取 +5 積分！";
+          arBtn.textContent = "開啟 AR 聖誕教室挑戰 Mission 5 →";
+          arBtn.className = "pixel-btn btn-red";
+        }
+      }
       const stepNum = m5.keyFound ? 6 : Math.min(6, Math.max(1, m5.currentStep || 1));
       const stepCfg = M5_STEPS[stepNum - 1];
       document.getElementById("m5StepTitle").textContent = m5.keyFound ? "Completed!" : `Step ${Math.min(5, stepNum)} of 5${stepNum === 6 ? " · Final Discovery" : ""}`;
@@ -2241,6 +2291,14 @@
       document.getElementById("replayCelebrationBtn").addEventListener("click", openCelebration);
       document.getElementById("celebrationCloseBtn").addEventListener("click", closeCelebration);
       document.getElementById("celebrationLbBtn").addEventListener("click", () => { closeCelebration(); showTab("leaderboard"); });
+      document.getElementById("celebrationArBtn").addEventListener("click", () => { closeCelebration(); launchArClassroom(); });
+      document.getElementById("victoryArBtn").addEventListener("click", launchArClassroom);
+      document.getElementById("launchArMission5Btn").addEventListener("click", launchArClassroom);
+      document.getElementById("toggleM5FallbackBtn").addEventListener("click", (e) => {
+        const wrap = document.getElementById("m5FallbackWrap");
+        const isHidden = wrap.classList.toggle("hidden");
+        e.currentTarget.textContent = isHidden ? "無法開相機？切換平面備用模式" : "隱藏平面備用模式";
+      });
 
       // Mission 3 buttons
       document.getElementById("m3ClearBtn").addEventListener("click", () => { m3Pieces = []; playTone("click"); renderMission3(); });
@@ -2461,7 +2519,29 @@
             document.getElementById("gameView").classList.remove("hidden");
             document.getElementById("logoutBtn").classList.remove("hidden");
             startTimers();
-            showTab("hub");
+            const arClearedId = safeGet("santa_ar_m5_just_cleared");
+            const fromAr = new URLSearchParams(window.location.search).get("from") === "ar";
+            if (fromAr && window.history && window.history.replaceState) {
+              window.history.replaceState({}, document.title, window.location.pathname);
+            }
+            if (arClearedId && arClearedId === state.studentId) {
+              safeRemove("santa_ar_m5_just_cleared");
+              state.m5.keyFound = true;
+              state.m5.currentStep = 6;
+              state.m5.completedSteps = [1, 2, 3, 4, 5, 6];
+              saveLocalState();
+              showTab("hub");
+              if (!state.missions[5]) {
+                completeMission(5, "KeyFound_AR");
+              } else {
+                toast("歡迎從 AR 聖誕教室回來！");
+              }
+            } else if (fromAr) {
+              showTab("mission5");
+              toast("已儲存你的 AR 探索進度！");
+            } else {
+              showTab("hub");
+            }
           }
         } catch (e) {}
       }
