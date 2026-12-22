@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SAVE SANTA! AR – Mission 5: The Hidden Key Mystery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <style>
+    :root {
+      --bg-night: #0c1726;
+      --bg-panel: rgba(22, 38, 61, 0.90);
+      --ink-light: #f8fafc;
+      --xmas-red: #dc2626;
+      --xmas-green: #16a34a;
+      --xmas-gold: #f59e0b;
+      --xmas-gold-light: #fde68a;
+      --pixel-border: #070d16;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(220,38,38,0.22), transparent 45%),
+        radial-gradient(circle at 80% 10%, rgba(22,163,74,0.22), transparent 45%),
+        linear-gradient(180deg, #0b1628 0%, #162a47 65%, #0c1726 100%);
+      color: var(--ink-light);
+      user-select: none;
+    }
+
+    .pixel-font { font-family: 'Press Start 2P', 'Noto Sans TC', monospace; letter-spacing: 0.02em; }
+
+    /* Real camera video behind A-Frame */
+    #camera-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      display: none;
+    }
+    #camera-bg.mirror {
+      transform: scaleX(-1);
+    }
+
+    /* 3D WebAR Scene */
+    a-scene {
+      position: fixed !important;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* Pixel-styled containers & buttons matching main game */
+    .pixel-box {
+      background: var(--bg-panel);
+      border: 3px solid var(--pixel-border);
+      box-shadow: 0 4px 0 var(--pixel-border), inset 0 2px 0 rgba(255,255,255,0.10);
+      border-radius: 8px;
+      backdrop-filter: blur(4px);
+    }
+
+    .pixel-btn {
+      font-family: 'Noto Sans TC', sans-serif;
+      font-weight: 700;
+      border: 3px solid var(--pixel-border);
+      box-shadow: 0 4px 0 var(--pixel-border);
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      color: #fff;
+      background: #334155;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s ease;
+    }
+    .pixel-btn:hover { filter: brightness(1.08); }
+    .pixel-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--pixel-border); }
+    .btn-red { background: var(--xmas-red); }
+    .btn-green { background: var(--xmas-green); }
+    .btn-gold { background: var(--xmas-gold); color: #1c1917; }
+    .btn-blue { background: #2563eb; }
+    .btn-slate { background: rgba(30, 41, 59, 0.92); }
+
+    /* Top bar: Read Aloud & Student Identity */
+    .ui-top {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .ui-top > * { pointer-events: auto; }
+
+    .top-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: rgba(12, 23, 38, 0.84);
+      border: 2px solid var(--xmas-gold);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--xmas-gold-light);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+    }
+
+    .read-btn {
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid #94a3b8;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+      touch-action: manipulation;
+    }
+    .read-btn:active { transform: scale(0.96); }
+
+    /* Right-side vertical camera toolbar (matching preview layout) */
+    .right-rail {
+      position: fixed;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .rail-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255,255,255,0.88);
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      backdrop-filter: blur(4px);
+      touch-action: manipulation;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .rail-btn:active { transform: scale(0.92); }
+
+    .shutter-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 4px solid #ffffff;
+      background: rgba(255,255,255,0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+      touch-action: manipulation;
+      transition: transform 0.1s ease;
+    }
+    .shutter-btn-inner {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .shutter-btn:active { transform: scale(0.92); }
+    .shutter-btn.pulse-gold {
+      border-color: #fde047;
+      animation: shutterPulse 1.3s ease-in-out infinite;
+    }
+    @keyframes shutterPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.75); }
+      50% { box-shadow: 0 0 0 12px rgba(250, 204, 21, 0); }
+    }
+
+    /* Bottom Mission HUD */
+    .ui-bottom {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 12px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .ui-bottom-inner {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      pointer-events: none;
+    }
+
+    .feedback-pill {
+      align-self: center;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 2px solid var(--xmas-gold);
+      background: rgba(15, 23, 42, 0.90);
+      color: #fef3c7;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+      max-width: 92%;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+      transition: opacity 0.2s ease;
+    }
+    .feedback-pill.ok {
+      background: rgba(20, 83, 45, 0.94);
+      border-color: #4ade80;
+      color: #dcfce7;
+    }
+    .feedback-pill.err {
+      background: rgba(127, 29, 29, 0.94);
+      border-color: #f87171;
+      color: #fee2e2;
+    }
+
+    .mission-hud {
+      pointer-events: auto;
+      padding: 10px 12px;
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, rgba(153, 27, 27, 0.93) 0%, rgba(16, 46, 36, 0.94) 100%);
+    }
+    .hud-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .hud-title {
+      font-size: 0.72rem;
+      color: #fde047;
+      line-height: 1.3;
+    }
+    .step-dots {
+      display: flex;
+      gap: 5px;
+    }
+    .step-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      border: 2px solid var(--pixel-border);
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: #cbd5e1;
+    }
+    .step-dot.done { background: #16a34a; color: #fff; }
+    .step-dot.current { background: #f59e0b; color: #1c1917; }
+
+    .hud-prompt {
+      font-size: clamp(0.95rem, 3.2vw, 1.18rem);
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 0 rgba(0,0,0,0.6);
+      margin-bottom: 7px;
+      line-height: 1.35;
+    }
+
+    .progress-track {
+      height: 12px;
+      background: #0f172a;
+      border: 2px solid var(--pixel-border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #facc15);
+      transition: width 0.35s ease;
+    }
+
+    .hud-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hud-hint-text {
+      font-size: 0.74rem;
+      color: #e2e8f0;
+    }
+
+    /* Start Screen Overlay */
+    #start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(220,38,38,0.28), transparent 45%),
+        radial-gradient(circle at 80% 15%, rgba(22,163,74,0.26), transparent 45%),
+        #0c1726;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .start-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 24px 20px;
+      text-align: center;
+      border-color: #f59e0b;
+    }
+    .start-card h1 {
+      font-size: 1.05rem;
+      color: #fde047;
+      margin: 12px 0 8px;
+      line-height: 1.45;
+    }
+    .start-card p {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      line-height: 1.65;
+      margin-bottom: 16px;
+    }
+    .start-steps-list {
+      text-align: left;
+      background: rgba(15, 23, 42, 0.75);
+      border: 2px solid var(--pixel-border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 18px;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      line-height: 1.6;
+    }
+
+    /* Shutter flash */
+    #flash-layer {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      z-index: 45;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    #flash-layer.flash { opacity: 0.88; transition: none; }
+
+    /* Photo Preview Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(5, 10, 18, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .photo-modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 16px;
+      text-align: center;
+      border-color: #fde047;
+    }
+    .photo-preview-img {
+      width: 100%;
+      max-height: 58vh;
+      object-fit: contain;
+      border: 3px solid #fde047;
+      border-radius: 6px;
+      background: #000;
+      margin: 10px 0;
+    }
+
+    /* Responsive tweaks for landscape phones */
+    @media (max-height: 460px) {
+      .mission-hud { padding: 7px 10px; }
+      .hud-prompt { font-size: 0.92rem; margin-bottom: 4px; }
+      .progress-track { height: 8px; margin-bottom: 5px; }
+      .right-rail { gap: 8px; }
+      .rail-btn { width: 40px; height: 40px; }
+      .shutter-btn { width: 50px; height: 50px; }
+      .shutter-btn-inner { width: 36px; height: 36px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Camera shutter flash -->
+  <div id="flash-layer"></div>
+
+  <!-- Start Screen Overlay -->
+  <div id="start-screen">
+    <div class="pixel-box start-card">
+      <svg width="64" height="64" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+        <polygon points="8,1 3,7 13,7" fill="#22c55e"/>
+        <polygon points="8,4 2,11 14,11" fill="#16a34a"/>
+        <rect x="6" y="11" width="4" height="4" fill="#78350f"/>
+        <rect x="7" y="0" width="2" height="2" fill="#fde047"/>
+        <rect x="5" y="6" width="1" height="1" fill="#ef4444"/>
+        <rect x="9" y="8" width="1" height="1" fill="#fde047"/>
+        <rect x="11" y="12" width="3" height="3" fill="#dc2626"/>
+        <rect x="12" y="12" width="1" height="3" fill="#fde047"/>
+      </svg>
+      <h1 class="pixel-font">MISSION 5 · AR</h1>
+      <p>把教室變成下雪的聖誕客廳！<br>開啟相機並轉動手機，依英文線索找出隱藏的鑰匙來拯救聖誕老人。</p>
+      <div class="start-steps-list">
+        <div>1. 點擊下方按鈕並允許使用相機（未開相機也能遊玩）。</div>
+        <div>2. 轉動手機或滑動螢幕尋找<b>聖誕樹、禮物盒、壁爐、木桌與鑰匙</b>。</div>
+        <div>3. 右側相機按鈕可隨時<b>拍下 AR 聖誕教室紀念照</b>！</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button id="btn-start-ar" class="pixel-btn btn-red" type="button" style="width:100%;font-size:1rem;padding:12px;">
+          開啟 AR 聖誕教室
+        </button>
+        <button id="btn-start-back" class="pixel-btn btn-slate" type="button" style="width:100%;font-size:0.86rem;">
+          ← 返回主遊戲
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Camera Feed -->
+  <video id="camera-bg" autoplay playsinline muted></video>
+
+  <!-- Top Bar -->
+  <div class="ui-top">
+    <div id="student-badge" class="top-pill">MISSION 5 · AR CLASSROOM</div>
+    <button id="btn-read-aloud" class="read-btn" type="button" aria-label="Read Aloud">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <span>Read Aloud</span>
+    </button>
+  </div>
+
+  <!-- Right Floating Camera & View Controls -->
+  <div class="right-rail">
+    <button id="btn-recenter" class="rail-btn" type="button" title="重設視角（將聖誕場景移至正前方）" aria-label="重設視角">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+        <polyline points="21 3 21 9 15 9"></polyline>
+      </svg>
+    </button>
+    <button id="btn-photo" class="shutter-btn" type="button" title="拍攝 AR 聖誕教室紀念照" aria-label="拍照">
+      <div class="shutter-btn-inner">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+      </div>
+    </button>
+    <button id="btn-flip-cam" class="rail-btn" type="button" title="切換前後鏡頭" aria-label="切換前後鏡頭">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"></path>
+        <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M18 22l-3-3 3-3"></path>
+        <path d="M6 2l3 3-3 3"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- 3D WebAR Scene (preserveDrawingBuffer: true enables real AR photo capture!) -->
+  <a-scene
+    id="ar-scene"
+    embedded
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false"
+    renderer="alpha: true; antialias: true; preserveDrawingBuffer: true;"
+    cursor="rayOrigin: mouse; fuse: false"
+    raycaster="objects: .clickable"
+  >
+    <!-- Lighting -->
+    <a-light type="ambient" color="#fff8e7" intensity="0.95"></a-light>
+    <a-light type="directional" color="#ffffff" intensity="0.85" position="1.5 4 2.5"></a-light>
+    <a-light type="point" color="#f59e0b" intensity="0.9" distance="8" position="0.2 1.2 -3.4"></a-light>
+
+    <!-- Camera (rotates with gyroscope or touch drag) -->
+    <a-camera id="ar-camera" position="0 1.35 0" look-controls="magicWindowTrackingEnabled: true; touchEnabled: true; mouseEnabled: true"></a-camera>
+
+    <!-- World Root (can be re-centered to camera yaw!) -->
+    <a-entity id="world-root" rotation="0 0 0">
+
+      <!-- ================================================================ -->
+      <!-- 1. 3D CHRISTMAS TREE (Left-Center)                               -->
+      <!-- ================================================================ -->
+      <a-entity id="tree-group" position="-1.35 0 -3.9" rotation="0 14 0">
+        <!-- Invisible generous hitbox for easy mobile tapping -->
+        <a-cylinder class="clickable" data-item="tree" position="0 1.65 0" radius="0.95" height="2.7" material="opacity: 0; transparent: true"></a-cylinder>
+
+        <!-- Trunk -->
+        <a-cylinder position="0 0.35 0" radius="0.16" height="0.7" color="#5c3a21"></a-cylinder>
+
+        <!-- 4 Pine Layers -->
+        <a-cone class="clickable" data-item="tree" position="0 1.05 0" radius-bottom="1.05" radius-top="0.12" height="1.15" color="#14532d"></a-cone>
+        <a-cone class="clickable" data-item="tree" position="0 1.65 0" radius-bottom="0.86" radius-top="0.10" height="1.05" color="#166534"></a-cone>
+        <a-cone class="clickable" data-item="tree" position="0 2.20 0" radius-bottom="0.65" radius-top="0.08" height="0.92" color="#15803d"></a-cone>
+        <a-cone class="clickable" data-item="tree" position="0 2.66 0" radius-bottom="0.42" radius-top="0.03" height="0.72" color="#22c55e"></a-cone>
+
+        <!-- Glowing Rotating Tree Star -->
+        <a-entity position="0 3.12 0" animation="property: rotation; to: 0 360 0; loop: true; dur: 4500; easing: linear">
+          <a-octahedron radius="0.21" color="#fde047" material="emissive: #facc15; emissiveIntensity: 0.75;"></a-octahedron>
+          <a-octahedron radius="0.21" rotation="0 45 45" color="#facc15" material="emissive: #eab308; emissiveIntensity: 0.65;"></a-octahedron>
+        </a-entity>
+
+        <!-- Ornaments & Warm Fairy Lights -->
+        <a-sphere position="-0.58 0.95 0.56" radius="0.08" color="#ef4444" material="emissive: #991b1b; emissiveIntensity: 0.35;"></a-sphere>
+        <a-sphere position="0.52 1.02 0.52" radius="0.08" color="#fde047" material="emissive: #eab308; emissiveIntensity: 0.5;"></a-sphere>
+        <a-sphere position="0.02 1.15 0.74" radius="0.075" color="#38bdf8" material="emissive: #0284c7; emissiveIntensity: 0.45;"></a-sphere>
+        <a-sphere position="-0.44 1.55 0.48" radius="0.075" color="#fde047" material="emissive: #eab308; emissiveIntensity: 0.5;"></a-sphere>
+        <a-sphere position="0.40 1.62 0.44" radius="0.075" color="#ef4444" material="emissive: #b91c1c; emissiveIntensity: 0.4;"></a-sphere>
+        <a-sphere position="-0.18 2.08 0.42" radius="0.07" color="#f43f5e" material="emissive: #be123c; emissiveIntensity: 0.45;"></a-sphere>
+        <a-sphere position="0.26 2.18 0.34" radius="0.07" color="#fef08a" material="emissive: #eab308; emissiveIntensity: 0.6;"></a-sphere>
+        <a-sphere position="0 2.58 0.24" radius="0.065" color="#ef4444" material="emissive: #dc2626; emissiveIntensity: 0.5;"></a-sphere>
+
+        <!-- ============================================================== -->
+        <!-- 2. PRESENTS UNDER THE TREE                                     -->
+        <!-- ============================================================== -->
+        <a-entity id="presents-group" position="0 0 0.62">
+          <!-- Generous hitbox -->
+          <a-box class="clickable" data-item="presents" position="0 0.28 0.1" width="1.65" height="0.65" depth="0.85" material="opacity: 0; transparent: true"></a-box>
+
+          <!-- Red Gift Box -->
+          <a-entity class="clickable" data-item="presents" position="-0.52 0.23 0.08" rotation="0 15 0">
+            <a-box width="0.44" height="0.44" depth="0.44" color="#dc2626"></a-box>
+            <a-box width="0.46" height="0.09" depth="0.46" color="#fde047"></a-box>
+            <a-box width="0.09" height="0.46" depth="0.46" color="#fde047"></a-box>
+            <a-torus position="-0.06 0.25 0" radius="0.07" radius-tubular="0.022" color="#fde047"></a-torus>
+            <a-torus position="0.06 0.25 0" radius="0.07" radius-tubular="0.022" color="#fde047"></a-torus>
+          </a-entity>
+
+          <!-- Blue Gift Box -->
+          <a-entity class="clickable" data-item="presents" position="0.02 0.19 0.20" rotation="0 -8 0">
+            <a-box width="0.38" height="0.36" depth="0.38" color="#2563eb"></a-box>
+            <a-box width="0.40" height="0.07" depth="0.40" color="#f8fafc"></a-box>
+            <a-box width="0.07" height="0.38" depth="0.40" color="#f8fafc"></a-box>
+          </a-entity>
+
+          <!-- Green Gift Box -->
+          <a-entity class="clickable" data-item="presents" position="0.54 0.21 0.04" rotation="0 -18 0">
+            <a-box width="0.42" height="0.40" depth="0.42" color="#16a34a"></a-box>
+            <a-box width="0.44" height="0.08" depth="0.44" color="#f87171"></a-box>
+            <a-box width="0.08" height="0.42" depth="0.44" color="#f87171"></a-box>
+          </a-entity>
+        </a-entity>
+      </a-entity>
+
+      <!-- ================================================================ -->
+      <!-- 3. 3D BRICK FIREPLACE (Center-Right)                             -->
+      <!-- ================================================================ -->
+      <a-entity id="fireplace-group" position="0.25 0 -4.15" rotation="0 -4 0">
+        <!-- Chimney Stack -->
+        <a-box class="clickable" data-item="fireplace" position="0 2.55 -0.15" width="1.12" height="1.5" depth="0.55" color="#9a3412"></a-box>
+
+        <!-- Main Brick Body (left pillar, right pillar, header, back wall, hearth) -->
+        <a-box class="clickable" data-item="fireplace" position="-0.62 0.90 0" width="0.44" height="1.62" depth="0.72" color="#b45309"></a-box>
+        <a-box class="clickable" data-item="fireplace" position="0.62 0.90 0" width="0.44" height="1.62" depth="0.72" color="#b45309"></a-box>
+        <a-box class="clickable" data-item="fireplace" position="0 1.48 0" width="1.68" height="0.46" depth="0.72" color="#9a3412"></a-box>
+        <a-box class="clickable" data-item="fireplace" position="0 0.72 -0.26" width="0.96" height="1.25" depth="0.18" color="#1c1917"></a-box>
+        <a-box class="clickable" data-item="fireplace" position="0 0.08 0.08" width="1.84" height="0.16" depth="0.88" color="#78716c"></a-box>
+
+        <!-- Wooden Mantel Shelf -->
+        <a-box class="clickable" data-item="fireplace" position="0 1.76 0.06" width="1.92" height="0.14" depth="0.84" color="#5c3a21"></a-box>
+
+        <!-- Mantel Garland & Candles -->
+        <a-cylinder position="0 1.86 0.36" rotation="0 0 90" radius="0.07" height="1.68" color="#15803d"></a-cylinder>
+        <a-cylinder position="-0.68 1.98 0.25" radius="0.05" height="0.28" color="#fef3c7"></a-cylinder>
+        <a-cone position="-0.68 2.16 0.25" radius-bottom="0.035" radius-top="0" height="0.1" color="#fde047" material="emissive: #f59e0b; emissiveIntensity: 0.9;"></a-cone>
+        <a-cylinder position="0.68 1.98 0.25" radius="0.05" height="0.28" color="#fef3c7"></a-cylinder>
+        <a-cone position="0.68 2.16 0.25" radius-bottom="0.035" radius-top="0" height="0.1" color="#fde047" material="emissive: #f59e0b; emissiveIntensity: 0.9;"></a-cone>
+
+        <!-- Stockings Hanging from Mantel -->
+        <a-entity position="-0.56 1.44 0.39">
+          <a-box position="0 0.14 0" width="0.22" height="0.09" depth="0.06" color="#f8fafc"></a-box>
+          <a-box position="0 -0.02 0" width="0.18" height="0.26" depth="0.05" color="#dc2626"></a-box>
+          <a-box position="0.05 -0.14 0" width="0.24" height="0.11" depth="0.05" color="#dc2626"></a-box>
+        </a-entity>
+        <a-entity position="0.56 1.44 0.39">
+          <a-box position="0 0.14 0" width="0.22" height="0.09" depth="0.06" color="#f8fafc"></a-box>
+          <a-box position="0 -0.02 0" width="0.18" height="0.26" depth="0.05" color="#16a34a"></a-box>
+          <a-box position="-0.05 -0.14 0" width="0.24" height="0.11" depth="0.05" color="#16a34a"></a-box>
+        </a-entity>
+
+        <!-- Fire Logs & Animated Flames (Step 4 Empty Interior Target!) -->
+        <a-entity id="fireplace-interior" position="0 0.56 0.05">
+          <!-- Clickable Firebox Interior -->
+          <a-box class="clickable" data-item="fireplace_empty" position="0 0.14 0.08" width="0.88" height="1.02" depth="0.55" material="opacity: 0; transparent: true"></a-box>
+
+          <!-- Highlight Ring shown during Step 4 -->
+          <a-ring id="fireplace-step4-ring" visible="false" position="0 0.18 0.34" radius-inner="0.32" radius-outer="0.40" color="#fde047"
+            material="emissive: #facc15; emissiveIntensity: 0.9; side: double; opacity: 0.9; transparent: true;"
+            animation="property: scale; from: 0.92 0.92 1; to: 1.08 1.08 1; dir: alternate; loop: true; dur: 650; easing: easeInOutSine">
+          </a-ring>
+
+          <!-- Logs -->
+          <a-cylinder position="0 -0.28 0" rotation="0 12 90" radius="0.075" height="0.62" color="#451a03"></a-cylinder>
+          <a-cylinder position="0 -0.24 0.08" rotation="0 -18 90" radius="0.07" height="0.56" color="#7c2d12"></a-cylinder>
+
+          <!-- Flickering Flames -->
+          <a-cone position="0 -0.04 0.02" radius-bottom="0.22" radius-top="0.02" height="0.50" color="#ea580c"
+            material="emissive: #ea580c; emissiveIntensity: 0.8; opacity: 0.9; transparent: true;"
+            animation="property: scale; from: 0.92 0.88 0.92; to: 1.08 1.16 1.08; dir: alternate; loop: true; dur: 420; easing: easeInOutSine">
+          </a-cone>
+          <a-cone position="-0.10 -0.09 0.06" radius-bottom="0.14" radius-top="0.01" height="0.38" color="#f59e0b"
+            material="emissive: #f59e0b; emissiveIntensity: 0.9; opacity: 0.92; transparent: true;"
+            animation="property: scale; from: 1 1.12 1; to: 0.9 0.85 0.9; dir: alternate; loop: true; dur: 360; easing: easeInOutSine">
+          </a-cone>
+          <a-cone position="0.08 -0.08 0.06" radius-bottom="0.13" radius-top="0.01" height="0.34" color="#fef08a"
+            material="emissive: #fde047; emissiveIntensity: 1; opacity: 0.95; transparent: true;"
+            animation="property: scale; from: 0.88 0.9 0.88; to: 1.1 1.18 1.1; dir: alternate; loop: true; dur: 310; easing: easeInOutSine">
+          </a-cone>
+        </a-entity>
+      </a-entity>
+
+      <!-- ================================================================ -->
+      <!-- 4. 3D WOODEN TABLE & HIDDEN GOLDEN KEY (Right-Front)             -->
+      <!-- ================================================================ -->
+      <a-entity id="table-group" position="1.45 0 -3.25" rotation="0 -26 0">
+        <!-- Generous hitbox for table top/body -->
+        <a-box class="clickable" data-item="table" position="0 0.68 0" width="1.12" height="0.90" depth="0.82" material="opacity: 0; transparent: true"></a-box>
+
+        <!-- Tabletop -->
+        <a-box class="clickable" data-item="table" position="0 0.96 0" width="1.05" height="0.10" depth="0.72" color="#92400e"></a-box>
+        <a-box class="clickable" data-item="table" position="0 0.88 0" width="0.94" height="0.08" depth="0.62" color="#78350f"></a-box>
+
+        <!-- 4 Table Legs -->
+        <a-box class="clickable" data-item="table" position="-0.44 0.45 -0.27" width="0.09" height="0.90" depth="0.09" color="#78350f"></a-box>
+        <a-box class="clickable" data-item="table" position="0.44 0.45 -0.27" width="0.09" height="0.90" depth="0.09" color="#78350f"></a-box>
+        <a-box class="clickable" data-item="table" position="-0.44 0.45 0.27" width="0.09" height="0.90" depth="0.09" color="#78350f"></a-box>
+        <a-box class="clickable" data-item="table" position="0.44 0.45 0.27" width="0.09" height="0.90" depth="0.09" color="#78350f"></a-box>
+
+        <!-- Cute Cocoa Mug on Table -->
+        <a-cylinder position="-0.20 1.09 0.05" radius="0.075" height="0.16" color="#f8fafc"></a-cylinder>
+        <a-torus position="-0.12 1.09 0.05" radius="0.045" radius-tubular="0.014" color="#f8fafc"></a-torus>
+
+        <!-- Hidden Golden Key UNDER the table (glows brightly in Step 6!) -->
+        <a-entity id="secret-key-group" position="0 0.34 0.04" visible="false">
+          <!-- Generous hitbox for the key -->
+          <a-sphere class="clickable" data-item="key" position="0 0 0" radius="0.42" material="opacity: 0; transparent: true"></a-sphere>
+
+          <!-- Glowing Halo under the table -->
+          <a-ring position="0 0 -0.05" radius-inner="0.22" radius-outer="0.33" color="#fde047"
+            material="emissive: #facc15; emissiveIntensity: 0.95; side: double; opacity: 0.65; transparent: true;"
+            animation="property: scale; from: 0.9 0.9 1; to: 1.15 1.15 1; dir: alternate; loop: true; dur: 800; easing: easeInOutSine">
+          </a-ring>
+
+          <!-- Rotating 3D Golden Key -->
+          <a-entity
+            animation="property: rotation; to: 0 360 0; loop: true; dur: 2800; easing: linear"
+            animation__bob="property: position; from: 0 -0.05 0; to: 0 0.07 0; dir: alternate; loop: true; dur: 1100; easing: easeInOutSine"
+          >
+            <!-- Key Bow (ring) -->
+            <a-torus class="clickable" data-item="key" position="-0.16 0 0" radius="0.11" radius-tubular="0.032" color="#facc15" material="emissive: #eab308; emissiveIntensity: 0.75;"></a-torus>
+            <!-- Key Shaft -->
+            <a-cylinder class="clickable" data-item="key" position="0.08 0 0" rotation="0 0 90" radius="0.03" height="0.36" color="#fde047" material="emissive: #eab308; emissiveIntensity: 0.75;"></a-cylinder>
+            <!-- Key Teeth -->
+            <a-box class="clickable" data-item="key" position="0.17 -0.07 0" width="0.05" height="0.10" depth="0.04" color="#facc15" material="emissive: #eab308; emissiveIntensity: 0.75;"></a-box>
+            <a-box class="clickable" data-item="key" position="0.24 -0.08 0" width="0.05" height="0.12" depth="0.04" color="#facc15" material="emissive: #eab308; emissiveIntensity: 0.75;"></a-box>
+          </a-entity>
+        </a-entity>
+      </a-entity>
+
+      <!-- Falling Snow Container -->
+      <a-entity id="snow-container"></a-entity>
+    </a-entity>
+  </a-scene>
+
+  <!-- Bottom Mission 5 HUD -->
+  <div class="ui-bottom">
+    <div class="ui-bottom-inner">
+      <div id="feedback-pill" class="feedback-pill">轉動手機或滑動螢幕，點擊符合英文線索的 3D 物件！</div>
+
+      <div class="pixel-box mission-hud">
+        <div class="hud-header">
+          <div id="hud-title" class="pixel-font hud-title">MISSION 5 · STEP 1 / 6</div>
+          <div id="step-dots" class="step-dots"></div>
+        </div>
+        <div id="hud-prompt" class="hud-prompt">There is a green tree.</div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div class="hud-actions">
+          <span id="hud-sub-tip" class="hud-hint-text">提示：可按右上角 Read Aloud 聽發音</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btn-replay-steps" class="pixel-btn btn-blue" type="button" style="display:none;padding:7px 11px;font-size:0.8rem;">重玩線索</button>
+            <button id="btn-return-game" class="pixel-btn btn-slate" type="button" style="padding:7px 12px;font-size:0.82rem;">← Return to Game</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Preview Modal -->
+  <div id="photo-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="AR 照片預覽">
+    <div class="pixel-box photo-modal">
+      <div class="pixel-font" style="color:#fde047;font-size:0.88rem;margin-bottom:4px;">CHRISTMAS AR PHOTO</div>
+      <div style="font-size:0.82rem;color:#cbd5e1;">你的教室聖誕紀念照已拍好！（iPhone/iPad 可長按圖片儲存）</div>
+      <img id="photo-preview-img" class="photo-preview-img" alt="AR 聖誕教室照片預覽" />
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px;">
+        <a id="btn-download-photo" class="pixel-btn btn-green" download="save_santa_ar_classroom.png" style="text-decoration:none;">下載照片</a>
+        <button id="btn-close-photo" class="pixel-btn btn-slate" type="button">繼續體驗</button>
+        <button id="btn-photo-return" class="pixel-btn btn-gold" type="button" style="display:none;">返回主遊戲領取積分 →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIG & SHARED STORAGE KEYS (Matches save_santa_the_christmas_mystery.html)
+    // =========================================================================
+    const STORAGE_KEYS = {
+      session: "santa_session_v3",
+      statePrefix: "santa_state_v3_",
+      arClearedFlag: "santa_ar_m5_just_cleared"
+    };
+
+    const M5_STEPS = [
+      {
+        step: 1,
+        prompt: "There is a green tree.",
+        target: "tree",
+        okMsg: "Nice! You found the green Christmas tree.",
+        errMsg: "Not that one. Read carefully: find the green tree."
+      },
+      {
+        step: 2,
+        prompt: "There are some boxes under the tree.",
+        target: "presents",
+        okMsg: "Great! Those are the gift boxes under the tree.",
+        errMsg: "Try again! Look for the boxes under the tree."
+      },
+      {
+        step: 3,
+        prompt: "There is a thing with fire.",
+        target: "fireplace",
+        okMsg: "Yes! Now look closer inside the fireplace.",
+        errMsg: "Not quite. Look for something with fire."
+      },
+      {
+        step: 4,
+        prompt: "There aren’t any gifts inside it.",
+        target: "fireplace_empty",
+        okMsg: "Correct! There are no gifts inside the fireplace.",
+        errMsg: "Look inside the glowing ring in the fireplace and tap the empty interior!"
+      },
+      {
+        step: 5,
+        prompt: "There is something under the table.",
+        target: "table",
+        okMsg: "Look under the wooden table — something is glowing!",
+        errMsg: "Try again! Read the clue and tap the wooden table."
+      },
+      {
+        step: 6,
+        prompt: "Final Discovery: Look closely under the table!",
+        target: "key",
+        okMsg: "You found the key! The key is under the table.",
+        errMsg: "Tap the glowing golden key under the wooden table!"
+      }
+    ];
+
+    // Determine main game return URL dynamically
+    const urlParams = new URLSearchParams(window.location.search);
+    const returnTarget = urlParams.get("return") || "save_santa_the_christmas_mystery.html";
+
+    // DOM Elements
+    const startScreen = document.getElementById("start-screen");
+    const btnStartAr = document.getElementById("btn-start-ar");
+    const btnStartBack = document.getElementById("btn-start-back");
+    const cameraBg = document.getElementById("camera-bg");
+    const studentBadge = document.getElementById("student-badge");
+    const btnReadAloud = document.getElementById("btn-read-aloud");
+    const btnRecenter = document.getElementById("btn-recenter");
+    const btnPhoto = document.getElementById("btn-photo");
+    const btnFlipCam = document.getElementById("btn-flip-cam");
+    const feedbackPill = document.getElementById("feedback-pill");
+    const hudTitle = document.getElementById("hud-title");
+    const stepDots = document.getElementById("step-dots");
+    const hudPrompt = document.getElementById("hud-prompt");
+    const progressFill = document.getElementById("progress-fill");
+    const hudSubTip = document.getElementById("hud-sub-tip");
+    const btnReplaySteps = document.getElementById("btn-replay-steps");
+    const btnReturnGame = document.getElementById("btn-return-game");
+    const secretKeyGroup = document.getElementById("secret-key-group");
+    const fireplaceStep4Ring = document.getElementById("fireplace-step4-ring");
+    const snowContainer = document.getElementById("snow-container");
+    const worldRoot = document.getElementById("world-root");
+    const arCamera = document.getElementById("ar-camera");
+    const arScene = document.getElementById("ar-scene");
+    const flashLayer = document.getElementById("flash-layer");
+    const photoModalBackdrop = document.getElementById("photo-modal-backdrop");
+    const photoPreviewImg = document.getElementById("photo-preview-img");
+    const btnDownloadPhoto = document.getElementById("btn-download-photo");
+    const btnClosePhoto = document.getElementById("btn-close-photo");
+    const btnPhotoReturn = document.getElementById("btn-photo-return");
+
+    // Runtime state
+    let currentFacingMode = "environment";
+    let mediaStream = null;
+    let cameraActive = false;
+    let session = null;
+    let playerState = null;
+
+    let currentStep = 1;
+    let completedSteps = [];
+    let keyFound = false;
+
+    // =========================================================================
+    // STORAGE SYNC WITH MAIN GAME
+    // =========================================================================
+    function safeGet(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    function loadMainGameState() {
+      const sRaw = safeGet(STORAGE_KEYS.session);
+      if (!sRaw) return;
+      try {
+        session = JSON.parse(sRaw);
+        if (session && session.studentId) {
+          studentBadge.textContent = `${session.className || ""} #${session.studentNumber || ""} ${session.name || ""}`.trim();
+          const stRaw = safeGet(STORAGE_KEYS.statePrefix + session.studentId);
+          if (stRaw) {
+            playerState = JSON.parse(stRaw);
+            if (playerState && playerState.m5) {
+              keyFound = !!playerState.m5.keyFound;
+              completedSteps = Array.isArray(playerState.m5.completedSteps) ? [...playerState.m5.completedSteps] : [];
+              currentStep = keyFound ? 6 : Math.min(6, Math.max(1, playerState.m5.currentStep || 1));
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    function persistProgressToMainGame(justFoundKey = false) {
+      if (!session || !session.studentId || !playerState) return;
+      if (!playerState.m5) playerState.m5 = { currentStep: 1, completedSteps: [], attempts: [], keyFound: false };
+      playerState.m5.currentStep = currentStep;
+      playerState.m5.completedSteps = [...completedSteps];
+      playerState.m5.keyFound = keyFound;
+      safeSet(STORAGE_KEYS.statePrefix + session.studentId, JSON.stringify(playerState));
+      if (justFoundKey) {
+        safeSet(STORAGE_KEYS.arClearedFlag, session.studentId);
+      }
+    }
+
+    function navigateBackToGame() {
+      stopCamera();
+      const sep = returnTarget.includes("?") ? "&" : "?";
+      window.location.href = `${returnTarget}${sep}from=ar`;
+    }
+
+    // =========================================================================
+    // CAMERA & SNOW
+    // =========================================================================
+    function stopCamera() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      cameraActive = false;
+    }
+
+    async function startCamera(facingMode = "environment") {
+      stopCamera();
+      currentFacingMode = facingMode;
+      cameraBg.classList.toggle("mirror", facingMode === "user");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        cameraBg.style.display = "none";
+        setFeedback("此裝置不支援相機，已自動切換為聖誕星空預覽模式！", "info");
+        return;
+      }
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facingMode } },
+          audio: false
+        });
+        cameraBg.srcObject = mediaStream;
+        cameraBg.style.display = "block";
+        cameraActive = true;
+      } catch (err) {
+        console.warn("Camera unavailable:", err);
+        cameraBg.style.display = "none";
+        cameraActive = false;
+        setFeedback("未開啟相機權限，已切換為聖誕星空模式，仍可完成任務！", "info");
+      }
+    }
+
+    function createSnow() {
+      snowContainer.innerHTML = "";
+      for (let i = 0; i < 55; i++) {
+        const flake = document.createElement("a-sphere");
+        const x = (Math.random() - 0.5) * 9.5;
+        const yStart = 2.8 + Math.random() * 3.2;
+        const z = -1.6 - Math.random() * 4.8;
+        const r = 0.02 + Math.random() * 0.025;
+        const dur = 4200 + Math.random() * 4400;
+        const driftX = x + (Math.random() - 0.5) * 0.9;
+
+        flake.setAttribute("radius", r);
+        flake.setAttribute("color", "#ffffff");
+        flake.setAttribute("material", "opacity: 0.88; transparent: true;");
+        flake.setAttribute("position", `${x} ${yStart} ${z}`);
+        flake.setAttribute(
+          "animation",
+          `property: position; from: ${x} ${yStart} ${z}; to: ${driftX} -1.8 ${z}; dur: ${dur}; loop: true; easing: linear;`
+        );
+        snowContainer.appendChild(flake);
+      }
+    }
+
+    function recenterScene() {
+      if (!arCamera || !arCamera.object3D) return;
+      const yawRad = arCamera.object3D.rotation.y || 0;
+      const yawDeg = THREE.MathUtils.radToDeg(yawRad);
+      worldRoot.setAttribute("rotation", `0 ${yawDeg} 0`);
+      setFeedback("已將 AR 聖誕場景移回你的正前方！", "info");
+    }
+
+    // =========================================================================
+    // MANUAL CLICK-TO-SPEAK (No Auto-Play, No Overlapping Audio)
+    // =========================================================================
+    function speakCurrentPrompt() {
+      if (!("speechSynthesis" in window)) {
+        setFeedback("此瀏覽器不支援語音朗讀功能。", "info");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const text = keyFound
+        ? "You found the key! The key is under the table. Merry Christmas!"
+        : M5_STEPS[currentStep - 1].prompt;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      utter.rate = 0.9;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // =========================================================================
+    // HUD & GAMEPLAY LOGIC
+    // =========================================================================
+    function setFeedback(msg, kind = "info") {
+      feedbackPill.textContent = msg;
+      feedbackPill.className = "feedback-pill" + (kind === "ok" ? " ok" : kind === "err" ? " err" : "");
+    }
+
+    function updateHud() {
+      // Visual cues in 3D scene
+      const showKey = keyFound || currentStep >= 6;
+      secretKeyGroup.setAttribute("visible", showKey ? "true" : "false");
+      fireplaceStep4Ring.setAttribute("visible", (!keyFound && currentStep === 4) ? "true" : "false");
+
+      // Step dots (1..6)
+      stepDots.innerHTML = [1, 2, 3, 4, 5, 6].map(n => {
+        const done = keyFound || completedSteps.includes(n);
+        const curr = !done && currentStep === n;
+        return `<div class="step-dot ${done ? "done" : curr ? "current" : ""}">${done ? "✓" : n}</div>`;
+      }).join("");
+
+      const doneCount = keyFound ? 6 : completedSteps.length;
+      progressFill.style.width = `${Math.round((doneCount / 6) * 100)}%`;
+
+      if (keyFound) {
+        hudTitle.textContent = "MISSION 5 CLEAR · CLUE CARD 5 UNLOCKED";
+        hudPrompt.textContent = "You found the key! The key is under the table.";
+        hudSubTip.textContent = "可按右側相機按鈕拍照留念，再返回領取 +5 積分！";
+        btnReturnGame.textContent = "返回主遊戲領取積分 →";
+        btnReturnGame.className = "pixel-btn btn-gold";
+        btnReplaySteps.style.display = "inline-flex";
+        btnPhoto.classList.add("pulse-gold");
+        btnPhotoReturn.style.display = "inline-flex";
+      } else {
+        const cfg = M5_STEPS[currentStep - 1];
+        hudTitle.textContent = `MISSION 5 · STEP ${currentStep} / 6`;
+        hudPrompt.textContent = cfg.prompt;
+        hudSubTip.textContent = currentStep === 4
+          ? "提示：點擊壁爐內發光圓環處確認沒有禮物"
+          : currentStep === 6
+            ? "提示：點擊木桌下方閃耀的金色鑰匙！"
+            : "提示：轉動手機尋找物件，可點右上角 Read Aloud";
+        btnReturnGame.textContent = "← Return to Game";
+        btnReturnGame.className = "pixel-btn btn-slate";
+        btnReplaySteps.style.display = "none";
+        btnPhoto.classList.remove("pulse-gold");
+        btnPhotoReturn.style.display = "none";
+      }
+    }
+
+    // Prevent click firing right after a drag gesture on touch/mouse
+    let pointerDownPos = { x: 0, y: 0 };
+    let wasDragging = false;
+    window.addEventListener("pointerdown", e => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+      wasDragging = false;
+    }, { passive: true });
+    window.addEventListener("pointermove", e => {
+      if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 14) {
+        wasDragging = true;
+      }
+    }, { passive: true });
+
+    // Cooldown to prevent duplicate event bubbling from overlapping hitboxes
+    let lastClickTs = 0;
+
+    function handleItemTap(clickedItem) {
+      const now = Date.now();
+      if (wasDragging || now - lastClickTs < 320) return;
+      lastClickTs = now;
+
+      if (keyFound) {
+        setFeedback("Mission 5 已通關！可以按右側相機拍照留念，或返回主遊戲。", "ok");
+        return;
+      }
+
+      const cfg = M5_STEPS[currentStep - 1];
+      // Friendly match: in Step 3, tapping fireplace OR fireplace_empty both count as fireplace!
+      const isMatch = (clickedItem === cfg.target)
+        || (cfg.step === 3 && clickedItem === "fireplace_empty")
+        || (cfg.step === 4 && clickedItem === "fireplace");
+
+      if (isMatch) {
+        if (!completedSteps.includes(currentStep)) completedSteps.push(currentStep);
+        setFeedback(cfg.okMsg, "ok");
+
+        if (currentStep === 6) {
+          keyFound = true;
+          persistProgressToMainGame(true);
+        } else {
+          currentStep += 1;
+          persistProgressToMainGame(false);
+        }
+        updateHud();
+      } else {
+        setFeedback(cfg.errMsg, "err");
+      }
+    }
+
+    // Bind click listeners to all clickable 3D entities
+    function bindArClicks() {
+      document.querySelectorAll(".clickable[data-item]").forEach(el => {
+        el.addEventListener("click", (evt) => {
+          evt.stopPropagation();
+          handleItemTap(el.getAttribute("data-item"));
+        });
+      });
+    }
+
+    // =========================================================================
+    // REAL WORKING AR PHOTO CAPTURE (Video + 3D WebGL Canvas + Stamp)
+    // =========================================================================
+    function captureArPhoto() {
+      // Visual shutter flash
+      flashLayer.classList.add("flash");
+      setTimeout(() => flashLayer.classList.remove("flash"), 80);
+
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const outCanvas = document.createElement("canvas");
+      outCanvas.width = Math.round(width * dpr);
+      outCanvas.height = Math.round(height * dpr);
+      const ctx = outCanvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      // 1. Draw Camera Video (with object-fit: cover math) or Night Sky Fallback
+      if (cameraActive && cameraBg.videoWidth > 0 && cameraBg.videoHeight > 0) {
+        const vw = cameraBg.videoWidth;
+        const vh = cameraBg.videoHeight;
+        const videoRatio = vw / vh;
+        const viewRatio = width / height;
+        let sx = 0, sy = 0, sw = vw, sh = vh;
+        if (videoRatio > viewRatio) {
+          sw = vh * viewRatio;
+          sx = (vw - sw) / 2;
+        } else {
+          sh = vw / viewRatio;
+          sy = (vh - sh) / 2;
+        }
+        ctx.save();
+        if (currentFacingMode === "user") {
+          ctx.translate(width, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(cameraBg, sx, sy, sw, sh, 0, 0, width, height);
+        ctx.restore();
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, 0, height);
+        grad.addColorStop(0, "#0b1628");
+        grad.addColorStop(0.65, "#162a47");
+        grad.addColorStop(1, "#0c1726");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      // 2. Force render one fresh frame & overlay A-Frame 3D WebGL Canvas
+      try {
+        if (arScene && arScene.renderer) {
+          arScene.renderer.render(arScene.object3D, arScene.camera);
+          const glCanvas = arScene.renderer.domElement;
+          ctx.drawImage(glCanvas, 0, 0, width, height);
+        }
+      } catch (e) {
+        console.warn("WebGL capture error:", e);
+      }
+
+      // 3. Draw Festive Pixel Watermark Banner at Bottom
+      const pad = 14;
+      const barH = 44;
+      const barY = height - barH - pad;
+      ctx.fillStyle = "rgba(12, 23, 38, 0.80)";
+      ctx.fillRect(pad, barY, width - pad * 2, barH);
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(pad, barY, width - pad * 2, barH);
+
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 14px 'Noto Sans TC', sans-serif";
+      ctx.textBaseline = "middle";
+      const leftLabel = keyFound
+        ? "SAVE SANTA! AR · Mission 5 Clear!"
+        : "SAVE SANTA! · Christmas Classroom AR";
+      ctx.fillText(leftLabel, pad + 12, barY + barH / 2);
+
+      if (session && session.name) {
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "600 13px 'Noto Sans TC', sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(`${session.className || ""} ${session.name}`.trim(), width - pad - 12, barY + barH / 2);
+        ctx.textAlign = "left";
+      }
+
+      const dataUrl = outCanvas.toDataURL("image/png");
+      photoPreviewImg.src = dataUrl;
+      btnDownloadPhoto.href = dataUrl;
+      photoModalBackdrop.classList.add("open");
+    }
+
+    // =========================================================================
+    // INIT & BUTTON BINDINGS
+    // =========================================================================
+    btnStartAr.addEventListener("click", async () => {
+      // Request iOS 13+ gyroscope permission if available (must be inside click gesture)
+      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+        try { await DeviceOrientationEvent.requestPermission(); } catch (e) {}
+      }
+      startScreen.style.display = "none";
+      createSnow();
+      await startCamera("environment");
+      setTimeout(recenterScene, 350);
+    });
+
+    btnStartBack.addEventListener("click", navigateBackToGame);
+    btnReturnGame.addEventListener("click", navigateBackToGame);
+    btnPhotoReturn.addEventListener("click", navigateBackToGame);
+    btnReadAloud.addEventListener("click", speakCurrentPrompt);
+    btnRecenter.addEventListener("click", recenterScene);
+    btnPhoto.addEventListener("click", captureArPhoto);
+    btnClosePhoto.addEventListener("click", () => photoModalBackdrop.classList.remove("open"));
+
+    btnFlipCam.addEventListener("click", () => {
+      const nextMode = currentFacingMode === "environment" ? "user" : "environment";
+      startCamera(nextMode);
+      setFeedback(nextMode === "user" ? "已切換為前鏡頭（自拍模式）！" : "已切換為後鏡頭（教室模式）！", "info");
+    });
+
+    btnReplaySteps.addEventListener("click", () => {
+      keyFound = false;
+      currentStep = 1;
+      completedSteps = [];
+      setFeedback("已重新開始 AR 線索挑戰！", "info");
+      updateHud();
+    });
+
+    // Boot
+    loadMainGameState();
+    bindArClicks();
+    updateHud();
+  </script>
+</body>
+</html>
